@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swiper app</title>
+<meta name="description" content="Swiper – see what you need to pay, anytime.">
+<meta name="theme-color" content="#112432">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Swiper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#112432;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#112432}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#75EEA5;font-weight:700;pointer-events:none;transition:opacity .4s}
+#tools{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
+#tools button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#75EEA5;color:#112432;font:800 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+#tools button.ghost{background:rgba(17,36,50,.9);color:#fff;border:1px solid rgba(255,255,255,.25)}
+#tools button[hidden]{display:none}
+#ios{position:fixed;inset:0;background:rgba(17,36,50,.8);display:grid;place-items:end center;z-index:9}
+#ios[hidden]{display:none}
+#ios div{background:#fff;color:#112432;border-radius:20px 20px 0 0;padding:20px 22px max(22px,env(safe-area-inset-bottom));width:min(520px,100%);box-sizing:border-box}
+#ios h3{margin:0 0 8px;font-size:19px}#ios ol{margin:0 0 14px;padding-left:20px;line-height:1.7}
+#ios button{width:100%;min-height:46px;border:0;border-radius:999px;background:#75EEA5;color:#112432;font:800 15px system-ui}
+@media (display-mode:standalone){#tools{display:none}}
+</style>
+</head>
+<body>
+<div id="load">Loading Swiper…</div>
+<iframe id="app" title="Swiper app" allow="clipboard-write; fullscreen"></iframe>
+<div id="tools">
+  <button id="bInstall" type="button" hidden>⬇ Install app</button>
+  <button id="bFull" class="ghost" type="button" hidden aria-label="Full screen">⛶ Full screen</button>
+</div>
+<div id="ios" hidden><div>
+  <h3>Install Swiper on your iPhone</h3>
+  <ol><li>Tap the <b>Share</b> button <b>⬆︎</b> in Safari (or the ⋯ menu in Chrome).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Swiper opens full screen from your Home Screen.</li></ol>
+  <button type="button" id="iosOk">Got it</button>
+</div></div>
+<script>
+{
+const APP='https://script.google.com/macros/s/AKfycby5m6RPSV1OXVisA8HLBK78320c75ZlQbHFyQ5QuVvpMpzXPPAohufHOmb_LTWw4Dxf/exec';
+const f=document.getElementById('app');
+f.addEventListener('load',()=>document.getElementById('load').style.opacity=0);
+f.src=APP+location.search;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const bI=document.getElementById('bInstall'),bF=document.getElementById('bFull'),sheet=document.getElementById('ios');
+let deferred=null;
+if(!standalone){
+  if(ios)bI.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;bI.hidden=false});
+  addEventListener('appinstalled',()=>{bI.hidden=true;deferred=null});
+  if(document.documentElement.requestFullscreen)bF.hidden=false;
+}
+bI.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')bI.hidden=true;deferred=null}else if(ios){sheet.hidden=false}else{alert('To install: open your browser menu (⋮) and choose "Install app" or "Add to Home screen".')}};
+document.getElementById('iosOk').onclick=()=>sheet.hidden=true;
+bF.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{bF.textContent=document.fullscreenElement?'✕ Exit full screen':'⛶ Full screen'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
